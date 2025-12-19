@@ -1,0 +1,99 @@
+laravel new mini-projeto-livros
+cd mini-projeto-livros
+
+php artisan make:model Livro -m
+php artisan make:controller LivroController
+
+public function up()
+{
+    Schema::create('livros', function (Blueprint $table) {
+        $table->id();
+        $table->string('titulo');
+        $table->string('autor');
+        $table->integer('ano');
+        $table->timestamps();
+    });
+}
+php artisan migrate
+
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+
+class Livro extends Model
+{
+    use HasFactory;
+
+    protected $fillable = [
+        'titulo',
+        'autor',
+        'ano'
+    ];
+}
+
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Livro;
+
+class LivroController extends Controller
+{
+    // Lista todos os livros
+    public function index()
+    {
+        $livros = Livro::all();
+        return view('livros.index', compact('livros'));
+    }
+
+    // Mostra detalhes de um livro
+    public function show($id)
+    {
+        $livro = Livro::findOrFail($id);
+        return view('livros.show', compact('livro'));
+    }
+}
+
+use App\Http\Controllers\LivroController;
+
+Route::get('/livros', [LivroController::class, 'index']);
+Route::get('/livros/{id}', [LivroController::class, 'show']);
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Lista de Livros</title>
+</head>
+<body>
+    <h1>📚 Lista de Livros</h1>
+
+    <ul>
+        @foreach($livros as $livro)
+            <li>
+                <a href="/livros/{{ $livro->id }}">
+                    {{ $livro->titulo }} - {{ $livro->autor }}
+                </a>
+            </li>
+        @endforeach
+    </ul>
+</body>
+</html>
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Detalhes do Livro</title>
+</head>
+<body>
+    <h1>📖 Detalhes do Livro</h1>
+
+    <p><strong>Título:</strong> {{ $livro->titulo }}</p>
+    <p><strong>Autor:</strong> {{ $livro->autor }}</p>
+    <p><strong>Ano:</strong> {{ $livro->ano }}</p>
+
+    <a href="/livros">⬅ Voltar para lista</a>
+</body>
+</html>
